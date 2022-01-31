@@ -1,0 +1,1 @@
+The gallery module uses [fancybox 3](https://web.archive.org/web/20210325170940/https://fancyapps.com/fancybox/3/docs/) library for the image lightbox, to add an image caption simply update the image caption in the media library.
