@@ -24,8 +24,6 @@ The colors section contains color picker fields where you can change the color o
 
 ### Typography
 
-![Theme typography customizer](./assets/dist/images/documentation/customizer-typography.png)
-
 The typography section have the following fields:
 
 **Body Font** - the font to apply on all text elements except headings. default: DM Sans
