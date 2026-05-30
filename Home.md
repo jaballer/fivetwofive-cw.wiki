@@ -4,13 +4,6 @@ FiveTwoFive CW is a custom WordPress codebase for Jabal Torres' portfolio site. 
 
 This wiki documents the current codebase structure and the main extension points maintainers are likely to touch.
 
-## Local Repositories
-
-- WordPress site: `/Users/jbltrrs/Local Sites/jabaltorres/app/public`
-- Wiki clone: `/Users/jbltrrs/Sites/fivetwofive-cw.wiki`
-- GitHub repo: `https://github.com/jaballer/fivetwofive-cw`
-- Wiki repo: `https://github.com/jaballer/fivetwofive-cw.wiki.git`
-
 ## Architecture
 
 The application is a WordPress install with custom code under `wp-content`.
