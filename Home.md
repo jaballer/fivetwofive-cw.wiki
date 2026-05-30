@@ -1,304 +1,166 @@
-FiveTwoFive Theme
-========
+# FiveTwoFive CW Wiki
 
-FiveTwoFive Theme is a meant to be used as a parent theme for any client projects of fivetwofive creative.
+FiveTwoFive CW is a custom WordPress codebase for Jabal Torres' portfolio site. It is built around a classic parent theme, an active child theme, Advanced Custom Fields Pro, and several small site-specific plugins for custom content types.
 
-## Features
+This wiki documents the current codebase structure and the main extension points maintainers are likely to touch.
 
+## Local Repositories
 
-- Theme options - easily customize the site colors and typography.
-- Modules template - create pages with ease and flexibility
-- Responsive design - automatically adjust for different screen sizes and viewports.
-- Bootstrap - quickly design and customize responsive mobile-first sites
-- Task runner - automate slow, repetitive workflows and compose them into efficient build pipelines.
+- WordPress site: `/Users/jbltrrs/Local Sites/jabaltorres/app/public`
+- Wiki clone: `/Users/jbltrrs/Sites/fivetwofive-cw.wiki`
+- GitHub repo: `https://github.com/jaballer/fivetwofive-cw`
+- Wiki repo: `https://github.com/jaballer/fivetwofive-cw.wiki.git`
 
-## Getting Started
+## Architecture
 
-Set up the theme options by going to `Appearance -> Customize`.  
-These are all global configurations for the site, some modules do let you change it's content styles for more flexibility.
+The application is a WordPress install with custom code under `wp-content`.
 
-### Colors
+- Parent theme: `wp-content/themes/fivetwofive-theme`
+- Active child theme: `wp-content/themes/fivetwofive-theme-child`
+- Site-specific plugins: `wp-content/plugins/fivetwofive-*`
+- ACF field definitions: `wp-content/themes/fivetwofive-theme/acf-json`
 
-Change the theme colors to your liking, the site will reload for the preview.  
-The colors section contains color picker fields where you can change the color of the component it's label to.
+The parent theme provides the core templates, module system, Customizer options, icons, REST helpers, and compiled assets. The child theme layers portfolio-specific styles and JavaScript on top, including GSAP and ScrollTrigger.
 
-### Typography
+## Requirements
 
-The typography section have the following fields:
+- WordPress
+- Advanced Custom Fields Pro
+- Node.js and npm for theme asset builds
+- Gulp through the theme npm scripts
 
-**Body Font** - the font to apply on all text elements except headings. default: DM Sans
+The parent theme checks for ACF Pro and shows an admin notice if it is missing. ACF JSON is saved to and loaded from the parent theme's `acf-json` directory.
 
-**Heading Font** - the font to apply on all headings.
+## Themes
 
-**Font Variants** - sets how thick or thin characters in text should be displayed, these fields also have two font styles to choose from regular or italic.
+### Parent Theme
 
-**Font Category** - define what font category the chosen body or heading font belongs to.
+Path: `wp-content/themes/fivetwofive-theme`
 
-**Font Weight** - select what the specific font weight you want to use to the body or heading font.
+Current theme constant: `FIVETWOFIVE_THEME_VERSION` is `0.9.2`.
 
-## Hooks and Filters
+The parent theme includes:
 
-### Change the default selected values in the theme customizer.
-Add a filter to `fivetwofive_theme_default_theme_mods` to change the default selected values 
-in the theme customizer.
+- WordPress theme setup, menus, title support, thumbnails, custom logo, HTML5 support, and widget support.
+- Global layout helpers for contained/full-width pages and sidebar display.
+- Customizer controls for colors and typography.
+- A modular page template powered by ACF flexible content.
+- Module templates under `template-parts/modules`.
+- SVG icon helpers and the `[fivetwofive_icon]` shortcode.
+- Share buttons through `[fivetwofive_share_buttons]`.
+- REST API field helpers, including `ftf_formatted_date`.
+- Main Sass and JavaScript build pipeline.
 
-In this example we want to change the default background color of the body.
+### Child Theme
 
-```php
-/**
- * Change the default background color of the theme customizer.
- *
- * @param array $default_theme_mods Default Theme mods.
- * @return array $default_theme_mods Default Theme mods.
- */
-function fivetwofive_theme_default_theme_mods_override( $default_theme_mods ) {
+Path: `wp-content/themes/fivetwofive-theme-child`
 
-  // Below are the default theme mods key and value.
-  // array(
-  //   'site_identity_hide_blogname'          => '',
-  //   'site_identity_hide_blogdescription'   => '',
-  //   'colors_body_background_color'         => '#ffffff',
-  //   'colors_body_text_color'               => '#444444',
-  //   'colors_body_heading_color'            => '#444444',
-  //   'colors_body_link_color'               => '#444444',
-  //   'colors_body_link_color_hover'         => '#ffcb05',
-  //   'colors_body_link_color_visited'       => '#444444',
-  //   'colors_button_text_color'             => '#444444',
-  //   'colors_button_text_color_hover'       => '#FFCB05',
-  //   'colors_button_background_color'       => '#FFCB05',
-  //   'colors_button_background_color_hover' => '#444444',
-  //   'colors_button_border_color'           => '#FFCB05',
-  //   'colors_button_border_color_hover'     => '#444444',
-  //   'colors_header_background_color'       => '#ffffff',
-  //   'colors_primary_navigation_background_color' => '#ffffff',
-  //   'colors_primary_navigation_link_color' => '#444444',
-  //   'colors_primary_navigation_active_link_color' => '#FFCB05',
-  //   'colors_footer_background_color'       => '#ffffff',
-  //   'colors_footer_text_color'             => '#000000',
-  //   'typography_body_font'                 => 'DM Sans',
-  //   'typography_body_font_variants'        => array( '400', 'italic' ),
-  //   'typography_body_font_category'        => 'sans-serif',
-  //   'typography_body_font_weight'          => '400',
-  //   'typography_heading_font'              => 'Roboto',
-  //   'typography_heading_font_variants'     => array( '700', '700italic' ),
-  //   'typography_heading_font_category'     => 'sans-serif',
-  //   'typography_heading_font_weight'       => '700',
-  // );
+The child theme enqueues:
 
-	$default_theme_mods['colors_body_background_color'] = '#eeeeee';
+- Parent-dependent child `style.css`.
+- Compiled child Sass from `assets/dist/css/style.css`.
+- GSAP `3.12.7`.
+- GSAP ScrollTrigger `3.12.7`.
+- Child `assets/dist/js/main.js`, compiled from source scripts including animations and copy-code behavior.
 
-	return $default_theme_mods;
-}
-add_filter( 'fivetwofive_theme_default_theme_mods', 'fivetwofive_theme_default_theme_mods_override' );
-```
+The child theme also overrides the parent `module-content-and-media.php` template.
 
-## Layout
-Change the default layout of the theme through these filters.
+## Module System
 
-### Enable / Disabled sidebar to a page
-Add a filter to `fivetwofive_theme_enable_sidebar` to make a specific page have the sidebar
-enabled. By default blog page, archive pages, and single post page have sidebar enabled.
-Simply add a condition and set the $enable_sidebar to true or false if you want to remove the sidebar to the page.
+The Modules Template is defined at:
 
-The example below shows how to enable the sidebar to the frontpage.
+`wp-content/themes/fivetwofive-theme/page-templates/template-module.php`
 
-```php
-/**
- * Enable sidebar in the front page.
- *
- * @param boolean $enable_sidebar toggle sidebar in a page.
- * @return boolean $enable_sidebar toggle sidebar in a page.
- */
-function fivetwofive_theme_enable_frontpage_sidebar( $enable_sidebar ) {
+It is available for:
 
-	if ( is_front_page() ) {
-		$enable_sidebar = true;
-	}
+- Pages
+- Landing pages: `fivetwofive-lp`
+- Work items: `ftf_work`
 
-	return $enable_sidebar;
-}
-add_filter( 'fivetwofive_theme_enable_sidebar', 'fivetwofive_theme_enable_frontpage_sidebar' );
-```
+The template loops through the ACF flexible content field named `modules`, converts each layout name from `module-{name}` to `{name}`, and loads:
 
-### Make a page content contained
-If you want to change the page content width to contained or full width simply add a filter to `fivetwofive_theme_is_contained`.  
-By default blog page, archive pages, single pages, search, and 404 pages have contained contents.
-See the example below where we change the front page content to contained.
+`template-parts/modules/module-{name}.php`
 
-```php
-/**
- * Make the front page contents contained.
- *
- * @param boolean $is_contained change page content width to contained or full width.
- * @return boolean $is_contained change page content width to contained or full width.
- */
-function fivetwofive_theme_frontpage_content_contained( $is_contained ) {
+See [[Modules]] for the current module list and implementation notes.
 
-	if ( is_front_page() ) {
-		$is_contained = true;
-	}
+## Custom Post Types And Plugins
 
-	return $is_contained;
-}
-add_filter( 'fivetwofive_theme_is_contained', 'fivetwofive_theme_frontpage_content_contained' );
-```
-## Modules
-- Accordion
-- Announcement
-- Code
-- Content and Media
-- CTA
-- Gallery
-- Hero
-- Muli-Columns
-- Testimonial Carousel
-- Works
+The codebase uses small plugins to register content types instead of putting all registrations in the theme.
 
-## Icons
-Change the default Icons of the theme through these filters.
+- `fivetwofive-work-post-type`: Work items and work categories.
+- `fivetwofive-resource-post-type`: Resources, creatives, resource categories, and resource tags.
+- `fivetwofive-events-post-type`: Events.
+- `fivetwofive-lp-post-type`: Landing pages.
+- `fivetwofive-music-post-type`: Music, genres, and music types.
+- `fivetwofive-daily-quotes`: Daily quotes and `[daily_quote]`.
+- `fivetwofive-cta`: Configurable CTA shortcode.
+- `fivetwofive-template-column-display`: Admin helper showing page templates in the Pages list.
 
-### How to display an SVG icons?
+See [[Custom Post Types and Plugins]] for details.
 
-Use `fivetwofive_theme_get_icon_svg` function to display an SVG icon.
+## ACF Field Groups
 
-Display a specific SVG icon depending on the icon name and group.  
-You can also specify the icon size in the 3rd argument of the function.
+ACF field groups are tracked in `wp-content/themes/fivetwofive-theme/acf-json`.
 
-```php
-/**
- * Gets the SVG code for a given icon.
- *
- * @since FiveTwoFive Theme 1.0
- *
- * @param string $group The icon group, social or ui.
- * @param string $icon The icon name depending on the group.
- * @param int    $size The icon size in pixels.
- *
- * @return string
- */
-function fivetwofive_theme_get_icon_svg( $group, $icon, $size = 24 ) {
-	return Fivetwofive_Theme_SVG_Icons::get_svg( $group, $icon, $size );
-}
-```
+Current groups include:
 
-Display the play icon, in the UI group with 100 pixels in size.
+- Modules Template
+- Event Fields
+- Resource fields
+- Landing Page Hero
+- Creative fields
+- Music Fields
+- Quote Fields
+- Company Options
 
-```php
-echo fivetwofive_theme_get_icon_svg( 'ui', 'play', 100 );
-```
+The Company Options field group is tied to an ACF options page called `company-options`.
 
-### Change or Add the theme icons
-Add a filter to `fivetwofive_theme_svg_icons_{$group}` to add/change an existing icon in the
-theme. `$group` can be `social` or `ui` e.g. use the `fivetwofive_theme_svg_icons_ui` to filter the ui
-Icons.
+## Assets
 
-#### Add a checkmark SVG icon, for the UI group of icons.
+Parent theme scripts and styles are registered in:
 
-```php
-/**
- * Add a checkmark SVG icon to theme.
- *
- * @param array $arr Array of icons.
- * @return array $arr Array of icons.
- */
-function fivetwofive_theme_add_more_ui_icons( $arr ) {
-  $arr['checkmark'] = '<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M27 4L12 19l-7-7-5 5 12 12L32 9z"/></svg>';
-  return $arr;
-}
-add_filter( 'fivetwofive_theme_svg_icons_ui', 'fivetwofive_theme_add_more_ui_icons' );
-```
+`wp-content/themes/fivetwofive-theme/inc/public/assets.php`
 
-#### Change the play icon in the theme.
+The parent theme conditionally loads:
 
-```php
-/**
- * Change the play icon in the theme.
- *
- * @param array $arr Array of icons.
- * @return array $arr Array of icons.
- */
-function fivetwofive_theme_change_default_icons( $arr ) {
-  $arr['play'] = '<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M27 4L12 19l-7-7-5 5 12 12L32 9z"/></svg>';
-  return $arr;
-}
-add_filter( 'fivetwofive_theme_svg_icons_ui', 'fivetwofive_theme_change_default_icons' );
-```
+- Main theme CSS and Google Fonts.
+- Font Awesome.
+- Navigation JavaScript.
+- Archive view toggle JavaScript on home/archive pages.
+- Single post, single event, single resource, and single music assets.
+- Module template CSS/JS and module dependencies on module pages and event singles.
+- Fancybox for gallery/video modal modules.
+- Swiper for testimonial carousel.
+- ScrollReveal for module animations.
+- Resource and work module scripts.
 
-#### Embed Icon in modules.
+The child theme adds GSAP/ScrollTrigger and its compiled child CSS/JS.
 
-To embed icons within the modules use `[fivetwofive_icon]` shortcode, it uses the function `fivetwofive_theme_get_icon_svg()` under the hood.
-In able to get a specific icon use the shortcode parameters below:
+See [[Development Workflow]] for build commands.
 
-`group` - The icon group, social or ui. *default: ui*
-`icon` - The icon name depending on the group. *default: close*
-`size` - The icon size in pixels. *default: 30*
+## Extension Points
 
-All available icons and group are listed below
+Common hooks and filters:
 
-**UI**
+- `fivetwofive_theme_default_theme_mods`: override default Customizer values.
+- `fivetwofive_theme_enable_sidebar`: enable or disable the sidebar for a request.
+- `fivetwofive_theme_is_contained`: switch a request between contained and full-width layout.
+- `fivetwofive_theme_svg_icons_ui`: add or replace UI SVG icons.
+- `fivetwofive_theme_svg_icons_social`: add or replace social SVG icons.
+- `fivetwofive_rest_api_formatted_date`: add post types to the `ftf_formatted_date` REST field.
+- `fivetwofive_theme_after_post_meta`: append post meta for custom post cards/templates.
 
-- arrow_right
-- arrow_left
-- close
-- menu
-- plus
-- minus
-- play
+Useful shortcodes:
 
-**Social**
+- `[fivetwofive_icon group="ui" icon="close" size="30"]`
+- `[fivetwofive_share_buttons]`
+- `[daily_quote]`
+- `[fivetwofive_cta]`
 
-- 500px
-- amazon
-- bandcamp
-- behance
-- codepen
-- deviantart
-- dribbble
-- dropbox
-- etsy
-- facebook
-- feed
-- flickr
-- foursquare
-- goodreads
-- google
-- github
-- instagram
-- lastfm
-- linkedin
-- mail
-- mastodon
-- medium
-- meetup
-- pinterest  
-- pocket
-- reddit
-- skype
-- snapchat
-- soundcloud
-- spotify
-- tumblr
-- twitch
-- twitter
-- vimeo
-- vk
-- wordpress  
-- yelp
-- youtube
+## Related Pages
 
-Below code is an example of showing a close button from the UI group with the size of 35 pixels.
-`[fivetwofive_icon icon=close size=35]`
-
-Below code is an example of showing the youtube icon from the social group with the size of 40 pixels.
-`[fivetwofive_icon group=social icon=youtube size=40]`
-
-## Installation
-
-Close the repo to an existing WordPress installation.
-Go to `wp-content/themes/fivetwofive-theme` and run `npm install` in the command line.
-Then initialize the theme’s task runner (gulp) by running `gulp` in the command line.
-
-## Contribute
-
-- Issue Tracker: https://github.com/capitalJT/fivetwofive-cw/issues
-- Source Code: https://github.com/capitalJT/fivetwofive-cw
+- [[Modules]]
+- [[Gallery module]]
+- [[Module Animation]]
+- [[Custom Post Types and Plugins]]
+- [[Development Workflow]]

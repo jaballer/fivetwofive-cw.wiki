@@ -1,28 +1,95 @@
-## Under the hood
+# Module Animation
 
-Modules utilizes [ScrollReveal](https://scrollrevealjs.org/) for its animations.
-Each module animation settings are stored in the `data-animation` attribute and in page load the theme iterates to all modules that have animation enabled. This will activate the module animation accordingly.
+Module animation is powered by ScrollReveal in the parent theme.
 
-## Animation options
+## Where It Loads
 
-**Desktop** - enables/disables animations on desktop browsers.
+ScrollReveal is registered and enqueued in:
 
-**Mobile** - enables/disables animations on mobile browsers.
+`wp-content/themes/fivetwofive-theme/inc/public/assets.php`
 
-**Reset** - enables/disables elements returning to their initialized position when they leave the viewport. When true elements reveal each time they enter the viewport instead of once.
+It loads on:
 
-**Delay** - is the time before reveal animations begin. Animations triggered by reset will never use delay.
+- Pages using `page-templates/template-module.php`
+- Single `ftf_event` pages
 
-**Distance** - controls how far elements move when revealed.
+The shared module script is:
 
-**Duration** - controls how long animations take to complete.
+`wp-content/themes/fivetwofive-theme/assets/dist/js/template-modules.min.js`
 
-**Opacity** - specifies the opacity they have prior to being revealed.
+## How Modules Store Animation Settings
 
-There is no option to control the final opacity. In other words, your reveal animations will transition from your opacity to their computed opacity—the value dictated by your CSS (and/or other JavaScript libraries) at the time reveal() was called.
+Most module templates read the same ACF animation sub fields:
 
-If the value passed to opacity happens to be the same as the element’s computed opacity, ScrollReveal does not generate opacity styles (because there would be no visible impact).
+- `animation_desktop`
+- `animation_mobile`
+- `animation_reset`
+- `animation_delay`
+- `animation_distance`
+- `animation_duration`
+- `animation_opacity`
+- `animation_origin`
+- `animation_scale`
 
-**Origin** - specifies what direction elements come from when revealed.
+Those values are assembled into a PHP array, encoded with `wp_json_encode()`, escaped, and written to the module section as a `data-animation` attribute.
 
-**Scale** - specifies the size of elements have prior to being revealed.
+Example pattern:
+
+```php
+data-animation="<?php echo esc_attr( wp_json_encode( $module_animation_options ) ); ?>"
+```
+
+The frontend module script reads each module's `data-animation` value and initializes ScrollReveal with the configured options.
+
+## Animation Options
+
+Desktop:
+
+Enables or disables reveal animation on desktop browsers.
+
+Mobile:
+
+Enables or disables reveal animation on mobile browsers.
+
+Reset:
+
+Controls whether elements reset when they leave the viewport. When enabled, elements reveal again each time they enter the viewport.
+
+Delay:
+
+Time before the reveal animation begins. ScrollReveal does not apply delay to reset-triggered reveals.
+
+Distance:
+
+How far elements move while being revealed.
+
+Duration:
+
+How long the reveal animation takes.
+
+Opacity:
+
+The starting opacity before the element is revealed. Final opacity comes from the element's computed CSS.
+
+Origin:
+
+The direction the element reveals from.
+
+Scale:
+
+The starting scale before the element is revealed.
+
+## Child Theme Animation
+
+The active child theme also loads GSAP and ScrollTrigger:
+
+`wp-content/themes/fivetwofive-theme-child/functions.php`
+
+Child animation sources:
+
+- `assets/src/js/animations.js`
+- `assets/dist/js/main.js`
+- `assets/dist/js/vendor/gsap.min.js`
+- `assets/dist/js/vendor/ScrollTrigger.min.js`
+
+Use ScrollReveal-backed module animation for the existing module animation fields. Use child-theme GSAP/ScrollTrigger when a portfolio-specific interaction needs custom behavior beyond the shared module settings.
