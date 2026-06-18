@@ -41,7 +41,7 @@ The parent theme includes:
 - Module templates under `template-parts/modules`.
 - SVG icon helpers and the `[fivetwofive_icon]` shortcode.
 - Share buttons through `[fivetwofive_share_buttons]`.
-- REST API field helpers, including `ftf_formatted_date`.
+- REST API field helpers, including `ftf_formatted_date` (registered in `inc/public/rest-api.php`).
 - Main Sass and JavaScript build pipeline.
 
 ### Child Theme
@@ -60,36 +60,15 @@ The child theme also overrides the parent `module-content-and-media.php` templat
 
 ## Module System
 
-The Modules Template is defined at:
+The parent theme's primary page-building layer is an ACF flexible-content field (`modules`) rendered by the Modules Template (`page-templates/template-module.php`), available on Pages, landing pages (`fivetwofive-lp`), and work items (`ftf_work`). Each layout maps to `template-parts/modules/module-{name}.php`.
 
-`wp-content/themes/fivetwofive-theme/page-templates/template-module.php`
+See [[Modules]] for the rendering flow, the current module list, shared fields, and per-module notes — plus [[Gallery module]] and [[Module Animation]].
 
-It is available for:
+## Plugins
 
-- Pages
-- Landing pages: `fivetwofive-lp`
-- Work items: `ftf_work`
+Site-specific behavior lives in small plugins under `wp-content/plugins/fivetwofive-*`, in three groups: content-type registrations (work, resources, events, landing pages, music), feature plugins (Daily Quotes, CTA, Contact Form), and admin helpers.
 
-The template loops through the ACF flexible content field named `modules`, converts each layout name from `module-{name}` to `{name}`, and loads:
-
-`template-parts/modules/module-{name}.php`
-
-See [[Modules]] for the current module list and implementation notes.
-
-## Custom Post Types And Plugins
-
-The codebase uses small plugins to register content types instead of putting all registrations in the theme.
-
-- `fivetwofive-work-post-type`: Work items and work categories.
-- `fivetwofive-resource-post-type`: Resources, creatives, resource categories, and resource tags.
-- `fivetwofive-events-post-type`: Events.
-- `fivetwofive-lp-post-type`: Landing pages.
-- `fivetwofive-music-post-type`: Music, genres, and music types.
-- `fivetwofive-daily-quotes`: Daily quotes and `[daily_quote]`.
-- `fivetwofive-cta`: Configurable CTA shortcode.
-- `fivetwofive-template-column-display`: Admin helper showing page templates in the Pages list.
-
-See [[Custom Post Types and Plugins]] for details.
+See [[Custom Post Types and Plugins]] for the full list and per-plugin details, and [[Contact Form]] for the contact form plugin.
 
 ## ACF Field Groups
 
@@ -149,6 +128,7 @@ Useful shortcodes:
 - `[fivetwofive_share_buttons]`
 - `[daily_quote]`
 - `[fivetwofive_cta]`
+- `[fivetwofive_contact_form title="Get in touch"]`
 
 ## Related Pages
 
@@ -156,4 +136,5 @@ Useful shortcodes:
 - [[Gallery module]]
 - [[Module Animation]]
 - [[Custom Post Types and Plugins]]
+- [[Contact Form]]
 - [[Development Workflow]]

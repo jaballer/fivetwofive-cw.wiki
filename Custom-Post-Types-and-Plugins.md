@@ -1,8 +1,12 @@
 # Custom Post Types And Plugins
 
-The site keeps custom content registrations in small plugins under `wp-content/plugins`, rather than baking all of them into the theme.
+The site keeps site-specific behavior in small plugins under `wp-content/plugins`, rather than baking it all into the theme. They fall into three groups: content-type registrations, feature plugins, and admin helpers.
 
-## Work
+## Content-type plugins
+
+These register custom post types and taxonomies.
+
+### Work
 
 Plugin:
 
@@ -31,7 +35,7 @@ Notes:
 - Enqueues block editor variations from `blocks/variations.js`.
 - Enqueues work archive card styles from `css/style-work-archive-cards.css`.
 
-## Resources And Creatives
+### Resources And Creatives
 
 Plugin:
 
@@ -73,7 +77,7 @@ Notes:
 - Resource REST responses get `ftf_resource_categories` and `ftf_resource_tags`.
 - Resources are added to the theme's `ftf_formatted_date` REST helper.
 
-## Events
+### Events
 
 Plugin:
 
@@ -99,7 +103,7 @@ Notes:
 - Event post meta is appended through `fivetwofive_theme_after_post_meta`.
 - Event ACF fields include type, start date, end date, and start time.
 
-## Landing Pages
+### Landing Pages
 
 Plugin:
 
@@ -116,7 +120,7 @@ Notes:
 - The classic editor is removed for landing page posts.
 - ACF includes a Landing Page Hero field group.
 
-## Music
+### Music
 
 Plugin:
 
@@ -134,7 +138,11 @@ Notes:
 - The parent theme has `single-music.php`, `archive-music.php`, and `assets/dist/css/single-music.css`.
 - ACF includes a Music Fields group.
 
-## Daily Quotes
+## Feature plugins
+
+These add front-end features or shortcodes.
+
+### Daily Quotes
 
 Plugin:
 
@@ -150,7 +158,7 @@ Notes:
 - Used for publishing and displaying daily quote content.
 - ACF includes a Quote Fields group.
 
-## CTA
+### CTA
 
 Plugin:
 
@@ -164,7 +172,32 @@ Provides:
 
 The plugin description is: "Add customizable call-to-action blocks with advanced styling options and analytics tracking."
 
-## Template Column Display
+### Contact Form
+
+Plugin:
+
+`wp-content/plugins/fivetwofive-contact-form/fivetwofive-contact-form.php`
+
+Provides:
+
+- Shortcode: `[fivetwofive_contact_form]`
+- Post type: `ftf_submission` (private submissions inbox)
+- REST route: `POST fivetwofive-contact-form/v1/submit`, plus an `admin-post.php` no-JS fallback
+- Admin menu: "Contact Form"
+
+Notes:
+
+- Lightweight and dependency-light; autoloads `src/` classes through Composer (PSR-4).
+- Stores every submission as a post before emailing, so a lead survives mail failure.
+- Email notification via `wp_mail()`; recipient filterable through `fivetwofive_contact_form_recipient`.
+- Spam defense: honeypot (silent drop) plus a signed time-trap (retryable).
+- `ftf_submission` is private and gated to `manage_options`; created programmatically only.
+
+See [[Contact Form]] for details.
+
+## Admin helpers
+
+### Template Column Display
 
 Plugin:
 
@@ -174,17 +207,6 @@ Provides:
 
 - A sortable admin column in the Pages screen showing which template each page uses.
 
-## REST Fields
+## See also
 
-The parent theme registers `ftf_formatted_date` for posts by default in:
-
-`wp-content/themes/fivetwofive-theme/inc/public/rest-api.php`
-
-Plugins can add post types to that field with:
-
-`fivetwofive_rest_api_formatted_date`
-
-The resource plugin also registers:
-
-- `ftf_resource_categories`
-- `ftf_resource_tags`
+REST API fields such as `ftf_formatted_date` are registered in the **theme**, not a plugin (`wp-content/themes/fivetwofive-theme/inc/public/rest-api.php`); plugins opt a post type in via the `fivetwofive_rest_api_formatted_date` filter. See [[Home]] for theme-level extension points.

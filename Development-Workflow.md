@@ -4,11 +4,13 @@ This page covers the local development workflow for the FiveTwoFive CW codebase.
 
 ## Main Paths
 
-- WordPress root: `/Users/jbltrrs/Local Sites/jabaltorres/app/public`
+Paths below are relative to the WordPress root. The root itself is your local install's `app/public` (e.g. a Local by Flywheel site) and differs per machine — look yours up locally.
+
 - Parent theme: `wp-content/themes/fivetwofive-theme`
 - Child theme: `wp-content/themes/fivetwofive-theme-child`
 - Plugins: `wp-content/plugins/fivetwofive-*`
-- Wiki: `/Users/jbltrrs/Sites/fivetwofive-cw.wiki`
+- ACF JSON: `wp-content/themes/fivetwofive-theme/acf-json`
+- Wiki: a separate clone of the `fivetwofive-cw.wiki.git` repository
 
 ## Parent Theme Commands
 
@@ -126,11 +128,9 @@ When ACF field groups change in the WordPress admin, check that the matching JSO
 
 ## Documentation Workflow
 
-The wiki is a separate Git repository:
+The wiki is a separate Git repository, cloned from `fivetwofive-cw.wiki.git`.
 
-`/Users/jbltrrs/Sites/fivetwofive-cw.wiki`
-
-Useful commands:
+Useful commands (run from your wiki clone):
 
 ```bash
 git status --short --branch
@@ -147,12 +147,14 @@ GitHub wiki page names are derived from Markdown filenames. Use hyphenated filen
 Before pushing code changes, run the relevant build:
 
 ```bash
-cd "/Users/jbltrrs/Local Sites/jabaltorres/app/public/wp-content/themes/fivetwofive-theme"
+# from the WordPress root
+cd wp-content/themes/fivetwofive-theme
 npm run build
 ```
 
 ```bash
-cd "/Users/jbltrrs/Local Sites/jabaltorres/app/public/wp-content/themes/fivetwofive-theme-child"
+# from the WordPress root
+cd wp-content/themes/fivetwofive-theme-child
 npm run build
 ```
 
