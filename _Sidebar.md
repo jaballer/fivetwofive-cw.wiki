@@ -14,3 +14,4 @@
 
 **Workflow**
 - [[Development Workflow]]
+- [[Local Environment and WP-CLI]]
